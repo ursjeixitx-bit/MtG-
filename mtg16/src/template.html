@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>MTG – Mobster Territory Gang</title>
+<meta name="claude:search" content="Jeu 3D en monde ouvert pour téléphone, dans l’esprit de GTA : voitures, missions, police et gangs à Port-Soleil. On marche, conduit et suit une histoire en 13 chapitres avec des commandes tactiles.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:system-ui,sans-serif;color:#fff;touch-action:none}
+[hidden]{display:none!important}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+body.hit::after{content:'';position:fixed;inset:0;box-shadow:inset 0 0 80px 20px #f00;pointer-events:none}
+body.tired #game{filter:blur(1.5px) brightness(.85)}
+#look{position:fixed;right:0;top:0;width:60%;height:100%}
+.pill{background:rgba(10,12,20,.68);border-radius:10px;padding:3px 8px;text-shadow:0 1px 2px #000}
+#top{position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}
+#mini{width:118px;height:118px;border-radius:50%;border:3px solid #fff;background:#1f5f86}
+#zone{font-size:11px}
+#car{font-size:12px}
+#right{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-weight:700;pointer-events:none}
+#money{color:#6dff8c;font-size:19px}
+#stars{color:#ffd43b;font-size:18px}
+.bar{width:96px;height:7px;background:rgba(0,0,0,.55);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%}
+.row{display:flex;gap:5px;align-items:center;font-size:11px}
+#tools{display:flex;gap:6px;pointer-events:auto}
+#tools button{width:38px;height:38px;border-radius:10px;border:0;background:rgba(10,12,20,.7);font-size:18px;color:#fff}
+#obj{position:fixed;left:50%;transform:translateX(-50%);top:calc(158px + env(safe-area-inset-top));max-width:92%;width:max-content;font-size:13px;text-align:center;border-left:4px solid #ffe600;pointer-events:none}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(196px + env(safe-area-inset-top));width:92%;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:4}
+.toast{background:rgba(10,12,20,.85);border-radius:10px;padding:6px 10px;font-size:13px;text-align:center}
+#joy{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4)}
+#knob{position:absolute;left:36px;top:36px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.75)}
+.act{position:fixed;width:70px;height:70px;border-radius:50%;border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:700;font-size:12px;text-shadow:0 1px 2px #000}
+#btnA{right:92px;bottom:calc(22px + env(safe-area-inset-bottom));background:rgba(46,204,113,.6)}
+#btnB{right:14px;bottom:calc(70px + env(safe-area-inset-bottom));background:rgba(231,76,60,.6)}
+#btnC{right:80px;bottom:calc(108px + env(safe-area-inset-bottom));background:rgba(52,152,219,.6)}
+#dialog{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:620px;margin:auto;background:rgba(8,10,18,.94);border:2px solid #ffd43b;border-radius:14px;padding:14px;z-index:6}
+#who{color:#ffd43b;font-weight:800;margin-bottom:5px}
+#line{font-size:16px;line-height:1.35}
+#dialog small{display:block;text-align:right;opacity:.6;margin-top:6px}
+#menu,#bigmap{position:fixed;inset:0;background:rgba(4,6,12,.78);display:flex;align-items:center;justify-content:center;z-index:5;padding:14px}
+.card{background:#151a29;border:2px solid #394260;border-radius:16px;padding:14px;width:100%;max-width:380px;max-height:92%;display:flex;flex-direction:column;gap:8px}
+#mtitle{font-size:18px;color:#ffd43b}
+#mtext{white-space:pre-line;font-size:13px;line-height:1.45;opacity:.9}
+#mitems{display:flex;flex-direction:column;gap:7px;overflow-y:auto;touch-action:pan-y}
+.card button,#title button{border:0;border-radius:10px;padding:12px;background:#2c3656;color:#fff;font-size:15px;font-weight:600;flex:none}
+.card button:disabled{opacity:.35}
+.card button.close{background:#5a2a34}
+#bm{width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:8px}
+#bigmap .card{max-width:640px}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(rgba(10,6,30,.35),rgba(10,6,30,.85));z-index:8;text-align:center;padding:20px}
+#title h1{font-size:88px;letter-spacing:4px;line-height:1;color:#ffd43b;text-shadow:4px 4px 0 #b3261e,8px 8px 0 #000}
+#title h2{font-size:15px;letter-spacing:3px}
+#title button{width:230px;background:#b3261e;font-size:18px}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:7}
+@media (orientation:landscape) and (max-height:520px){
+  #obj{top:8px;max-width:50%}#toasts{top:48px;width:50%}#mini{width:96px;height:96px}#title h1{font-size:60px}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" hidden>
+  <div id="look"></div>
+  <div id="top">
+    <canvas id="mini" width="150" height="150"></canvas>
+    <div id="zone" class="pill"></div>
+    <div id="car" class="pill" hidden></div>
+  </div>
+  <div id="right">
+    <div id="money" class="pill"></div>
+    <div id="clock" class="pill"></div>
+    <div class="row">❤️<div class="bar"><i id="hp" style="background:#ff4d5e"></i></div></div>
+    <div class="row">🍗<div class="bar"><i id="food" style="background:#ffb02e"></i></div></div>
+    <div class="row">⚡<div class="bar"><i id="energy" style="background:#4dc3ff"></i></div></div>
+    <div id="stars"></div>
+    <div id="ammo"></div>
+    <div id="tools"><button id="btnPhone" aria-label="Téléphone">📱</button><button id="btnMap" aria-label="Carte">🗺️</button></div>
+    <div id="tools"><button id="btnRadio" aria-label="Radio">📻</button><button id="btnPause" aria-label="Pause">⏸️</button></div>
+  </div>
+  <div id="obj" class="pill" hidden></div>
+  <div id="joy"><div id="knob"></div></div>
+  <button class="act" id="btnA"></button><button class="act" id="btnB"></button><button class="act" id="btnC"></button>
+</div>
+<div id="toasts"></div>
+<div id="dialog" hidden><div id="who"></div><div id="line"></div><small>Touche pour continuer ▶</small></div>
+<div id="menu" hidden><div class="card"><div id="mtitle"></div><div id="mtext"></div><div id="mitems"></div></div></div>
+<div id="bigmap" hidden><div class="card"><canvas id="bm"></canvas><button id="bmok">Aller ici (GPS) / Fermer</button><button id="bmclear">Effacer le GPS</button></div></div>
+<div id="fade"></div>
+<div id="title">
+  <h1>MTG</h1>
+  <h2>MOBSTER TERRITORY GANG</h2>
+  <button id="tcont">Continuer</button>
+  <button id="tnew">Jouer</button>
+</div>
+<script>/*JEU*/</script>
+</body>
+</html>
